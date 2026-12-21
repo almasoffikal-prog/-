@@ -48,10 +48,16 @@ jobs:
           tar -xzf /tmp/BailanysAndroid-project.tar.gz -C /tmp/bailanys
           mkdir -p /tmp/bailanys/BailanysAndroid/app/src/main/res/drawable-nodpi
           cp "Глянцевый 3D контактный справочник «Байланыс».png" /tmp/bailanys/BailanysAndroid/app/src/main/res/drawable-nodpi/bailanys_logo.png
+          # Android's DNS-SD Wi-Fi P2P types live in the p2p.nsd package.
+          find /tmp/bailanys/BailanysAndroid/app/src/main/java -name '*.java' -print0 | while IFS= read -r -d '' file; do
+            sed -i 's/android\.net\.wifi\.p2p\.WifiP2pDnsSdServiceRequest/android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceRequest/g' "$file"
+            sed -i 's/android\.net\.wifi\.p2p\.WifiP2pDnsSdServiceInfo/android.net.wifi.p2p.nsd.WifiP2pDnsSdServiceInfo/g' "$file"
+          done
           echo "Checking that Bluetooth APIs and permissions are absent"
           if grep -R -n -E 'BLUETOOTH_[A-Z_]+|BluetoothAdapter|BluetoothGatt|android\.bluetooth' /tmp/bailanys/BailanysAndroid/app/src/main; then
             echo "Unexpected Bluetooth code detected"; exit 1
           fi
+          echo "Source archive restored and imports patched."
 
       - name: Build NFC + Wi-Fi Direct debug APK
         working-directory: /tmp/bailanys/BailanysAndroid

@@ -43,14 +43,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/bailanys
-          cat .build/nfc-v2-part-*.b64 | tr -d '\n' | base64 --decode > /tmp/BailanysNFC-project.tar.gz
-          tar -tzf /tmp/BailanysNFC-project.tar.gz >/dev/null
-          tar -xzf /tmp/BailanysNFC-project.tar.gz -C /tmp/bailanys
-          mv /tmp/bailanys/BailanysNFC /tmp/bailanys/BailanysAndroid
+          cat .build/nfc-v2-part-*.b64 | tr -d '\n' | base64 --decode > /tmp/BailanysAndroid-project.tar.gz
+          tar -tzf /tmp/BailanysAndroid-project.tar.gz >/dev/null
+          tar -xzf /tmp/BailanysAndroid-project.tar.gz -C /tmp/bailanys
           mkdir -p /tmp/bailanys/BailanysAndroid/app/src/main/res/drawable-nodpi
           cp "Глянцевый 3D контактный справочник «Байланыс».png" /tmp/bailanys/BailanysAndroid/app/src/main/res/drawable-nodpi/bailanys_logo.png
-          echo "Bluetooth APIs and permissions are intentionally absent:"
-          if grep -R -n -E 'BLUETOOTH|BluetoothAdapter|BluetoothGatt' /tmp/bailanys/BailanysAndroid/app/src/main; then
+          echo "Checking that Bluetooth APIs and permissions are absent"
+          if grep -R -n -E 'BLUETOOTH_[A-Z_]+|BluetoothAdapter|BluetoothGatt|android\.bluetooth' /tmp/bailanys/BailanysAndroid/app/src/main; then
             echo "Unexpected Bluetooth code detected"; exit 1
           fi
 
